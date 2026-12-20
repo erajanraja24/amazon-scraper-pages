@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Amazon Scraper removed</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f6f7fb;min-height:100vh;margin:0;display:flex;align-items:center;justify-content:center;color:#0f172a}
+  .card{background:#fff;border-radius:16px;max-width:440px;padding:28px;text-align:center;box-shadow:0 12px 40px rgba(15,23,42,.08)}
+  a{display:inline-block;margin-top:14px;background:#4f46e5;color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 style="font-size:20px;margin:0 0 6px">Amazon Scraper was removed</h1>
+  <p style="color:#64748b;font-size:14px;margin:0">Opening a 30-second survey about why…</p>
+  <a id="go" href="https://tally.so/r/Ge1VMO">Open the survey</a>
+</div>
+<script>
+// Chrome opens this page when Amazon Scraper is uninstalled (2.1.6+).
+// 1) Log extension_uninstalled to the Apps Script endpoint. keepalive lets
+//    the request finish after the page navigates away.
+// 2) Forward to the Tally survey with the same hidden fields.
+// Only these known fields are passed on; anything else in the URL is ignored.
+(function () {
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwsTPkzOflNLsRfnrQFfvVpqPt1nzI7F1snXqnc1fLi4olxQk_7KKu_JWR4PykvMTQ/exec';
+  var TALLY = 'https://tally.so/r/Ge1VMO';
+  var p = new URLSearchParams(location.search);
+  var get = function (k, max) { return (p.get(k) || '').slice(0, max || 64); };
+  var f = {
+    uid: get('uid'),
+    plan: get('plan') || 'free',
+    version: get('version', 16),
+    exports: get('exports', 12) || '0',
+    use: get('use', 32),
+    market: get('market', 32)
+  };
+
+  if (/^[A-Za-z0-9-]{8,64}$/.test(f.uid)) {
+    var log = new URLSearchParams({
+      event: 'extension_uninstalled',
+      userId: f.uid,
+      source: 'uninstall_page',
+      plan: f.plan,
+      version: f.version,
+      count: f.exports,
+      marketplace: f.market,
+      extra: f.use ? JSON.stringify({ use: f.use }) : ''
+    });
+    try {
+      fetch(ENDPOINT + '?' + log.toString(), { mode: 'no-cors', keepalive: true, credentials: 'omit' });
+    } catch (e) {
+      new Image().src = ENDPOINT + '?' + log.toString();
+    }
+  }
+
+  var survey = TALLY + '?' + new URLSearchParams(f).toString();
+  document.getElementById('go').href = survey;
+  setTimeout(function () { location.replace(survey); }, 150);
+})();
+</script>
+</body>
+</html>
